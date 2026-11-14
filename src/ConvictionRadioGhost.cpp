@@ -7,7 +7,7 @@
 // 2. A cut-off radio call is suspicious. When that happens, the receiver gets the game's own
 //    AI_INTERRUPTED_RADIO_CALL event (the one vanilla sends when a guard dies mid "contact!" call) at the
 //    speaker's position. Vanilla reacts to that event with a startle only; when no other mod has given it
-//    an investigation (ConvictionSmartAI [Reactions] does), its reaction is copied from another event's
+//    an investigation, its reaction is copied from another event's
 //    (default: AI_HEAR_NPC_HURT) as soon as each level's reaction table is built.
 //
 // How the game works (see notes\radio-barks.md for the full write-up):
