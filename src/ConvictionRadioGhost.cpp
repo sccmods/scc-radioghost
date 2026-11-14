@@ -77,6 +77,7 @@ constexpr DWORD CTRL_Pawn = 0x5D0;
 constexpr DWORD CTRL_Brain = 0x5E8;
 constexpr DWORD CTRL_Alertness = 0xBE0;    // object, vfunc +0x108 != 0 = alerted
 constexpr DWORD LI_GameInfo = 0x7FC;
+constexpr DWORD LI_TimeSeconds = 0x688;
 constexpr DWORD GI_Players = 0x3C0;        // TArray of player controllers
 constexpr DWORD PC_Pawn = 0x388;
 constexpr DWORD AIM_Diversions = 0x5AC;    // TArray {data, num, max}
@@ -288,11 +289,23 @@ void RestoreDiversion() {
     if (done) Log("Diversion table %p: AI_INTERRUPTED_RADIO_CALL reaction restored (%d class rows)", g_divTable, done);
 }
 
+// The last cut-off line handled (once per line). Keyed by heap addresses, so it is cleared on every new
+// level and checkpoint reload: a match against another map's pawn could differ between the co-op PCs.
+DWORD g_lastId = 0;
+BYTE* g_lastSpeaker = nullptr;
+scc::LevelWatch g_lastWatch;
+
+void ForgetLastLine() {
+    g_lastId = 0;
+    g_lastSpeaker = nullptr;
+}
+
 // A new level's table: forget the old one's rows and patch this one before any event is sent.
 void OnTableBuilt(BYTE* aim) {
     int count = 0;
     g_divTable = DivTable(aim, &count);
     memset(g_rowSaved, 0, sizeof(g_rowSaved));
+    ForgetLastLine();
     PatchDiversion();
 }
 
@@ -348,11 +361,11 @@ void OnBarkUpdate(BYTE* mgr, BYTE* entry) {
     if (At<DWORD>(mgr, MGR_RadioFlags) & 1) return;                          // HQ line, no speaker
     if (!IsDead(pawn)) return;
     // Once per cut-off line (matters with StopGhostRadio=0, where the relay is left to vanilla).
-    static DWORD s_lastId = 0;
-    static BYTE* s_lastSpeaker = nullptr;
-    if (At<DWORD>(entry, ENTRY_Id) == s_lastId && pawn == s_lastSpeaker) return;
-    s_lastId = At<DWORD>(entry, ENTRY_Id);
-    s_lastSpeaker = pawn;
+    BYTE* level = At<BYTE*>(mgr, MGR_Level);
+    if (g_lastWatch.Changed(level, level ? At<float>(level, LI_TimeSeconds) : 0.0f)) ForgetLastLine();
+    if (At<DWORD>(entry, ENTRY_Id) == g_lastId && pawn == g_lastSpeaker) return;
+    g_lastId = At<DWORD>(entry, ENTRY_Id);
+    g_lastSpeaker = pawn;
 
     bool over = (At<DWORD>(entry, ENTRY_State) & 4) != 0;
     Log("Radio speaker %p died %s (entry %lu); receiver %p", pawn, over ? "as his line ended" : "mid-line",
@@ -397,6 +410,7 @@ bool Install() {
         Log("Unexpected image base; disabled");
         return false;
     }
+    scc::InstallLevelGen();
     bool ok = true;
     for (const Sig& s : kSigs) {
         if (!CheckBytes(s.va, s.hex)) {
