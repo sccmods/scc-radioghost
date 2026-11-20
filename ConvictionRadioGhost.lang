@@ -13,7 +13,6 @@ da=DØDE VAGTERS RADIO
 ru=РАЦИЯ УБИТОГО
 uk=РАЦІЯ ВБИТОГО
 zh=阵亡守卫无线电
-ar=لاسلكي الحارس الميت
 
 en=Kill a guard mid radio call: his line stops, and the guard on the other end comes to check.
 fr=Tuez un garde en plein appel radio : sa réplique s'arrête et le garde à l'autre bout vient vérifier.
@@ -27,7 +26,6 @@ da=Dræb en vagt midt i et radioopkald: hans replik stopper, og vagten i den and
 ru=Убейте охранника во время переговоров по рации: его речь оборвется, а собеседник придет проверить.
 uk=Убийте охоронця під час радіовиклику: його репліка обірветься, а охоронець на тому кінці прийде перевірити.
 zh=在守卫通话时将其击杀：他的话音中断，另一端的守卫会前来查看。
-ar=اقتل حارسا أثناء مكالمة لاسلكية: يتوقف كلامه، ويأتي الحارس على الطرف الآخر للتحقق.
 
 en=SILENCE DEAD GUARD'S RADIO
 fr=COUPER LA RADIO DU MORT
@@ -41,7 +39,6 @@ da=DÆMP DEN DØDE VAGTS RADIO
 ru=ГЛУШИТЬ РАЦИЮ УБИТОГО
 uk=ГЛУШИТИ РАЦІЮ ВБИТОГО
 zh=静默阵亡者无线电
-ar=إسكات لاسلكي الحارس الميت
 
 en=His voice stops on the other guard's radio too.
 fr=Sa voix s'arrête aussi sur la radio de l'autre garde.
@@ -55,7 +52,6 @@ da=Hans stemme stopper også i den anden vagts radio.
 ru=Его голос обрывается и в рации другого охранника.
 uk=Його голос замовкає і в рації іншого охоронця.
 zh=他的声音在另一名守卫的无线电中也会停止。
-ar=يتوقف صوته في لاسلكي الحارس الآخر أيضا.
 
 en=OTHER GUARD GETS SUSPICIOUS
 fr=L'AUTRE GARDE S'INQUIÈTE
@@ -69,7 +65,6 @@ da=DEN ANDEN VAGT BLIVER MISTÆNKSOM
 ru=СОБЕСЕДНИК НАСТОРАЖИВАЕТСЯ
 uk=СПІВРОЗМОВНИК НАСТОРОЖУЄТЬСЯ
 zh=对方守卫起疑
-ar=الحارس الآخر يرتاب
 
 en=The guard he was talking to comes to check.
 fr=Le garde à qui il parlait vient vérifier.
@@ -83,4 +78,3 @@ da=Vagten, han talte med, kommer for at undersøge det.
 ru=Охранник, с которым он говорил, идет проверить.
 uk=Охоронець, з яким він говорив, прийде перевірити.
 zh=与他通话的守卫会前来查看。
-ar=يأتي الحارس الذي كان يكلمه للتحقق.
