@@ -1,0 +1,86 @@
+# ConvictionRadioGhost: the INI's ;@ text in every language the mod manager offers. UTF-8.
+# One group per English text (en=...), then each language. check-ini lists what is missing.
+
+en=DEAD GUARD RADIO
+fr=RADIO DU GARDE MORT
+it=RADIO DELLA GUARDIA MORTA
+de=FUNK TOTER WACHEN
+es=RADIO DEL GUARDIA MUERTO
+nb=DØDE VAKTERS RADIO
+nl=RADIO DODE BEWAKER
+sv=DÖDA VAKTERS RADIO
+da=DØDE VAGTERS RADIO
+ru=РАЦИЯ УБИТОГО ОХРАННИКА
+uk=РАЦІЯ ВБИТОГО ОХОРОНЦЯ
+zh=阵亡守卫无线电
+ar=لاسلكي الحارس الميت
+
+en=Kill a guard mid radio call: his line stops, and the guard on the other end comes to check.
+fr=Tuez un garde en plein appel radio : sa réplique s'arrête et le garde à l'autre bout vient vérifier.
+it=Uccidi una guardia durante una chiamata radio: la sua voce si interrompe e la guardia dall'altra parte viene a controllare.
+de=Tötest du eine Wache mitten im Funkspruch, bricht ihr Spruch ab und die Wache am anderen Ende sieht nach.
+es=Mata a un guardia mientras habla por radio: su voz se corta y el guardia del otro lado viene a comprobarlo.
+nb=Drep en vakt midt i en radiomelding: replikken stopper, og vakten i den andre enden kommer for å sjekke.
+nl=Dood een bewaker midden in een radiogesprek: zijn zin stopt en de bewaker aan de andere kant komt kijken.
+sv=Döda en vakt mitt i ett radioanrop: hans replik tystnar och vakten i andra änden kommer för att kolla.
+da=Dræb en vagt midt i et radioopkald: hans replik stopper, og vagten i den anden ende kommer for at undersøge det.
+ru=Убейте охранника во время переговоров по рации: его речь оборвется, а собеседник придет проверить.
+uk=Убийте охоронця під час радіовиклику: його репліка обірветься, а охоронець на тому кінці прийде перевірити.
+zh=在守卫通话时将其击杀：他的话音中断，另一端的守卫会前来查看。
+ar=اقتل حارسا أثناء مكالمة لاسلكية: يتوقف كلامه، ويأتي الحارس على الطرف الآخر للتحقق.
+
+en=SILENCE DEAD GUARD'S RADIO
+fr=COUPER LA RADIO DU MORT
+it=SILENZIA RADIO GUARDIA MORTA
+de=FUNK TOTER WACHEN STUMM
+es=SILENCIAR RADIO DEL MUERTO
+nb=STILL DEN DØDE VAKTENS RADIO
+nl=RADIO DODE BEWAKER STIL
+sv=TYSTA DEN DÖDA VAKTENS RADIO
+da=DÆMP DEN DØDE VAGTS RADIO
+ru=ГЛУШИТЬ РАЦИЮ УБИТОГО
+uk=ГЛУШИТИ РАЦІЮ ВБИТОГО
+zh=静默阵亡者无线电
+ar=إسكات لاسلكي الحارس الميت
+
+en=His voice stops on the other guard's radio too.
+fr=Sa voix s'arrête aussi sur la radio de l'autre garde.
+it=La sua voce si interrompe anche sulla radio dell'altra guardia.
+de=Ihre Stimme verstummt auch im Funkgerät der anderen Wache.
+es=Su voz también se corta en la radio del otro guardia.
+nb=Stemmen hans stopper også på den andre vaktens radio.
+nl=Zijn stem stopt ook op de radio van de andere bewaker.
+sv=Hans röst tystnar även i den andra vaktens radio.
+da=Hans stemme stopper også i den anden vagts radio.
+ru=Его голос обрывается и в рации другого охранника.
+uk=Його голос замовкає і в рації іншого охоронця.
+zh=他的声音在另一名守卫的无线电中也会停止。
+ar=يتوقف صوته في لاسلكي الحارس الآخر أيضا.
+
+en=OTHER GUARD GETS SUSPICIOUS
+fr=L'AUTRE GARDE S'INQUIÈTE
+it=L'ALTRA GUARDIA SOSPETTA
+de=ANDERE WACHE WIRD MISSTRAUISCH
+es=EL OTRO GUARDIA SOSPECHA
+nb=DEN ANDRE VAKTEN BLIR MISTENKSOM
+nl=ANDERE BEWAKER WORDT ACHTERDOCHTIG
+sv=ANDRA VAKTEN BLIR MISSTÄNKSAM
+da=DEN ANDEN VAGT BLIVER MISTÆNKSOM
+ru=СОБЕСЕДНИК НАСТОРАЖИВАЕТСЯ
+uk=СПІВРОЗМОВНИК НАСТОРОЖУЄТЬСЯ
+zh=对方守卫起疑
+ar=الحارس الآخر يرتاب
+
+en=The guard he was talking to comes to check.
+fr=Le garde à qui il parlait vient vérifier.
+it=La guardia con cui parlava viene a controllare.
+de=Die Wache, mit der sie sprach, sieht nach.
+es=El guardia con el que hablaba viene a comprobarlo.
+nb=Vakten han snakket med, kommer for å sjekke.
+nl=De bewaker met wie hij praatte, komt kijken.
+sv=Vakten han pratade med kommer för att kolla.
+da=Vagten, han talte med, kommer for at undersøge det.
+ru=Охранник, с которым он говорил, идет проверить.
+uk=Охоронець, з яким він говорив, прийде перевірити.
+zh=与他通话的守卫会前来查看。
+ar=يأتي الحارس الذي كان يكلمه للتحقق.
