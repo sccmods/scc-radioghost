@@ -1,4 +1,5 @@
-// ConvictionRadioGhost - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe 1.04).
+// ConvictionRadioGhost - Ultimate ASI Loader plugin for Splinter Cell: Conviction (PC, Conviction_game.exe retail
+// 1.04 and the Ubisoft Connect 2015 build; other builds: nothing is patched).
 //
 // 1. No ghost radio voices. When a guard speaks a radio bark ("Command, checking it out", "Moving to
 //    your position", ...), the game plays the line twice: on the speaker, and on the radio of a second
@@ -30,6 +31,7 @@
 // state that vanilla's own AI already runs on (with SyncSim up, bark end ignores local stops and skips
 // the audio-position check), never what this PC's audio is playing.
 // Every address is checked against its expected bytes first; on any mismatch nothing is patched.
+// Addresses in comments are retail 1.04 ones.
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -48,19 +50,20 @@ using scc::CheckBytes;
 namespace {
 
 // ---------------------------------------------------------------------------------------------
-// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR)
+// Game addresses (Conviction_game.exe, image base 0x400000, no ASLR): scc::VA(retail 1.04, Ubisoft Connect).
+// 0 on any other build (Install() then patches nothing).
 // ---------------------------------------------------------------------------------------------
-constexpr DWORD CALL_BarkUpdate = 0x006C2DA4;   // call 0x6C15A3 inside the bark manager tick
-constexpr DWORD FN_BarkUpdate = 0x006C15A3;     // int __thiscall(mgr, entry, int)
-constexpr DWORD CALL_DivBuild = 0x00591102;     // call 0x586D99 in level start
-constexpr DWORD FN_DivBuild = 0x00586D99;       // void __thiscall(aiManager)
-constexpr DWORD VT_AIBarkManager = 0x01063F54;
+const DWORD CALL_BarkUpdate = scc::VA(0x006C2DA4, 0x006C3159);   // call 0x6C15A3 inside the bark manager tick
+const DWORD FN_BarkUpdate = scc::VA(0x006C15A3, 0x006C1958);     // int __thiscall(mgr, entry, int)
+const DWORD CALL_DivBuild = scc::VA(0x00591102, 0x0059161C);     // call 0x586D99 in level start
+const DWORD FN_DivBuild = scc::VA(0x00586D99, 0x005872D5);       // void __thiscall(aiManager)
+const DWORD VT_AIBarkManager = scc::VA(0x01063F54, 0x01063FBC);
 constexpr DWORD SLOT_RadioStop = 0xE8;          // 0x6BFF7E: stop receiver copy + end radio
-constexpr DWORD FN_RadioStop = 0x006BFF7E;
+const DWORD FN_RadioStop = scc::VA(0x006BFF7E, 0x006C0415);
 constexpr DWORD SLOT_RadioEnd = 0xE4;
-constexpr DWORD FN_RadioEnd = 0x006BFEF4;
-constexpr DWORD FN_AIManager = 0x005817C7;      // AEAIManager* __cdecl()
-constexpr DWORD FN_PostEvent = 0x005121E3;      // bool __thiscall(controller, event*, int, int)
+const DWORD FN_RadioEnd = scc::VA(0x006BFEF4, 0x006C038B);
+const DWORD FN_AIManager = scc::VA(0x005817C7, 0x00581D3F);      // AEAIManager* __cdecl()
+const DWORD FN_PostEvent = scc::VA(0x005121E3, 0x00512976);      // bool __thiscall(controller, event*, int, int)
 
 constexpr DWORD MGR_Level = 0x2C;          // LevelInfo (+0x7FC game info)
 constexpr DWORD MGR_Receiver = 0x134;
@@ -100,34 +103,56 @@ struct Sig {
     DWORD va;
     const char* hex;
     const char* what;
+    const char* ubiHex;  // the Ubisoft Connect bytes where they differ (an embedded address); null = same as hex
 };
+
+const char* SigHex(const Sig& s) {
+    return (s.ubiHex && scc::GameBuild() == scc::BUILD_UBI2015) ? s.ubiHex : s.hex;
+}
 
 // "??" = wildcard.
 const Sig kSigs[] = {
     {CALL_BarkUpdate, "E8 FA E7 FF FF", "call BarkUpdate in the bark tick"},
     {FN_BarkUpdate, "55 8B EC 83 EC 24 53 56 8B 75 08 57", "UEAIBarkManager::UpdateBark"},
-    {CALL_DivBuild, "E8 92 5C FF FF", "call BuildDiversions in level start"},
+    {CALL_DivBuild, "E8 92 5C FF FF", "call BuildDiversions in level start", "E8 B4 5C FF FF"},
     {FN_DivBuild, "55 8B EC 83 EC 10 53 56 57 8B F1 8D BE AC 05 00", "BuildDiversions (+0x5AC table)"},
     {FN_RadioStop, "56 8B F1 8B 86 34 01 00 00 85 C0 57", "UEAIBarkManager::StopRadio (+0x134 receiver)"},
     {FN_RadioEnd, "56 8B F1 8B 8E 30 01 00 00 57 33 FF", "UEAIBarkManager::EndRadio (+0x130 speaker)"},
-    {FN_AIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "GetAIManager"},
+    {FN_AIManager, "E8 69 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3", "GetAIManager",
+     "E8 65 0F 01 00 85 C0 74 07 8B 80 B8 11 00 00 C3"},
     {FN_PostEvent, "55 8B EC 8B 89 E8 05 00 00 83 EC 10", "AIController::PostEvent (+0x5E8 brain)"},
     // Field offsets, confirmed by the instructions that use them:
-    {0x006BFF48, "8B 4C 24 0C 8B 09 8D 86 3C 01 00 00 3B 08 75 21 83 A6 58 01 00 00 FC", "mgr+0x13C entry id, +0x158 flags"},
-    {0x006C15D7, "F6 46 1C 04 8B 5E 0C 89 45 FC 75 68 F6 46 24 02 74 62 85 DB 8B 4E 10", "entry+0xC pawn, +0x10 sound, +0x1C"},
-    {0x006C15F7, "85 C0 75 3E 39 05 C4 DF 42 01 75 48", "near-end check skipped under SyncSim"},
-    {0x006C164B, "85 DB 74 29 8B 03 8B CB FF 90 D0 02 00 00", "pawn vfunc +0x2D0 is dead"},
-    {0x006C1DFB, "8B 47 2C 8B 80 FC 07 00 00 33 DB 39 98 C4 03 00 00", "mgr+0x2C -> +0x7FC -> +0x3C4 players"},
-    {0x006C1E11, "8B 80 C0 03 00 00 8B 4D 08 8B 04 88 8B 88 88 03 00 00", "players +0x3C0, pawn +0x388"},
-    {0x0060C78B, "C7 45 98 FC 00 00 00 8B B0 D0 05 00 00 81 C6 94 00 00 00", "event 0xFC, ctrl+0x5D0 pawn, +0x94 location"},
-    {0x0060CA3B, "8B 45 FC 8B 88 E0 0B 00 00 8B 01 FF 90 08 01 00 00 85 C0", "ctrl+0xBE0 vfunc +0x108 alerted"},
-    {0x00638638, "8B 89 38 0A 00 00", "pawn+0xA38 controller"},
-    {0x007E26AC, "8B 41 14 85 C0 74 09 F7 40 64 00 00 10 00", "event+0x14 player instigator"},
-    {0x004C948D, "56 8B F1 57 8D 7E 08 8B CF E8 89 C2 F9 FF 85 C0 74 0D 8B 46 14", "event+0x8 location, +0x14 fallback"},
-    {0x00581E2F, "0F B6 81 CC 05 00 00 C1 E0 08 03 44 24 04 6B C0 38 03 81 AC 05 00 00 C2 04 00", "diversion row = class*256+type, 0x38, +0x5AC"},
-    {0x00581F18, "0F B6 40 03 C2 04 00", "row+0x3 investigate type"},
-    {0x00581ECB, "D9 40 0C C2 04 00", "row+0xC range"},
+    {scc::VA(0x006BFF48, 0x006C03DF), "8B 4C 24 0C 8B 09 8D 86 3C 01 00 00 3B 08 75 21 83 A6 58 01 00 00 FC", "mgr+0x13C entry id, +0x158 flags"},
+    {scc::VA(0x006C15D7, 0x006C198C), "F6 46 1C 04 8B 5E 0C 89 45 FC 75 68 F6 46 24 02 74 62 85 DB 8B 4E 10", "entry+0xC pawn, +0x10 sound, +0x1C"},
+    {scc::VA(0x006C15F7, 0x006C19AC), "85 C0 75 3E 39 05 C4 DF 42 01 75 48", "near-end check skipped under SyncSim",
+     "85 C0 75 3E 39 05 84 F0 42 01 75 48"},
+    {scc::VA(0x006C164B, 0x006C1A00), "85 DB 74 29 8B 03 8B CB FF 90 D0 02 00 00", "pawn vfunc +0x2D0 is dead"},
+    {scc::VA(0x006C1DFB, 0x006C21B0), "8B 47 2C 8B 80 FC 07 00 00 33 DB 39 98 C4 03 00 00", "mgr+0x2C -> +0x7FC -> +0x3C4 players"},
+    {scc::VA(0x006C1E11, 0x006C21C6), "8B 80 C0 03 00 00 8B 4D 08 8B 04 88 8B 88 88 03 00 00", "players +0x3C0, pawn +0x388"},
+    {scc::VA(0x0060C78B, 0x0060C976), "C7 45 98 FC 00 00 00 8B B0 D0 05 00 00 81 C6 94 00 00 00", "event 0xFC, ctrl+0x5D0 pawn, +0x94 location"},
+    {scc::VA(0x0060CA3B, 0x0060CC26), "8B 45 FC 8B 88 E0 0B 00 00 8B 01 FF 90 08 01 00 00 85 C0", "ctrl+0xBE0 vfunc +0x108 alerted"},
+    {scc::VA(0x00638638, 0x006387FB), "8B 89 38 0A 00 00", "pawn+0xA38 controller"},
+    {scc::VA(0x007E26AC, 0x007E2B72), "8B 41 14 85 C0 74 09 F7 40 64 00 00 10 00", "event+0x14 player instigator"},
+    {scc::VA(0x004C948D, 0x004C989E), "56 8B F1 57 8D 7E 08 8B CF E8 89 C2 F9 FF 85 C0 74 0D 8B 46 14", "event+0x8 location, +0x14 fallback",
+     "56 8B F1 57 8D 7E 08 8B CF E8 12 C4 F9 FF 85 C0 74 0D 8B 46 14"},
+    {scc::VA(0x00581E2F, 0x00582352), "0F B6 81 CC 05 00 00 C1 E0 08 03 44 24 04 6B C0 38 03 81 AC 05 00 00 C2 04 00", "diversion row = class*256+type, 0x38, +0x5AC"},
+    {scc::VA(0x00581F18, 0x0058243B), "0F B6 40 03 C2 04 00", "row+0x3 investigate type"},
+    {scc::VA(0x00581ECB, 0x005823EE), "D9 40 0C C2 04 00", "row+0xC range"},
 };
+
+// scc::InstallLevelGen() only knows the retail site. The same shared hook on the Ubisoft Connect exe:
+// LoadMap's call 0x7A1D92 -> 0x7955A6 (retail 0x7A186A -> 0x795364). Belongs in scc.h.
+bool InstallLevelGen() {
+    if (scc::GameBuild() != scc::BUILD_UBI2015) return scc::InstallLevelGen();
+    scc::LevelShared* s = scc::LevelBlock();
+    if (!s) return false;
+    if (s->hooked) return true;
+    scc::PatchLock lock;
+    if (s->hooked) return true;
+    int r = scc::ChainCall5(0x007A1D92, 0x007955A6, reinterpret_cast<void*>(&scc::LevelLoadStub), &scc::g_levelNext);
+    if (r > 0) s->hooked = 1;
+    return r > 0;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Config / log
@@ -410,10 +435,14 @@ bool Install() {
         Log("Unexpected image base; disabled");
         return false;
     }
-    scc::InstallLevelGen();
+    if (scc::GameBuild() == scc::BUILD_UNKNOWN) {
+        Log("Conviction_game.exe is not a known build (retail 1.04 or Ubisoft Connect 2015); disabled");
+        return false;
+    }
+    InstallLevelGen();
     bool ok = true;
     for (const Sig& s : kSigs) {
-        if (!CheckBytes(s.va, s.hex)) {
+        if (!CheckBytes(s.va, SigHex(s))) {
             Log("Signature mismatch at %08lX (%s)", s.va, s.what);
             ok = false;
         }
@@ -455,8 +484,8 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
     if (g_cfg.log) {
         g_log = OpenLog(g_dir, "ConvictionRadioGhost");
     }
-    Log("ConvictionRadioGhost loaded: StopGhostRadio=%d Suspicion=%d SuspicionReaction=0x%02X", g_cfg.stopGhost,
-        g_cfg.suspicion, g_cfg.reaction);
+    Log("ConvictionRadioGhost loaded (game build: %s): StopGhostRadio=%d Suspicion=%d SuspicionReaction=0x%02X",
+        scc::BuildName(scc::GameBuild()), g_cfg.stopGhost, g_cfg.suspicion, g_cfg.reaction);
     if (!g_cfg.stopGhost && !g_cfg.suspicion) return TRUE;
     if (Install())
         Log("Hooks installed");
